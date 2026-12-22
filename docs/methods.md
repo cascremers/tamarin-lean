@@ -35,6 +35,12 @@ This checkout omits the generated registry and the workflow scripts `scripts/cer
 
 Older `TamarinDyLean.Cert.*` imports now use `TamarinCertCore.*` for ordinary constraint rules and `TamarinCert.*` for the builder, reports and algebra. The semantic no-trace lemma is in `TamarinShared.NoTrace`. The model-specific `TamarinDyLean.Cert.ActionOrigin` and `NatOrder` still use DyLean.
 
+### Check the Diffie–Hellman rule table
+
+Lean uses the 51 rules in [Table.lean](../tamarin/TamarinCertCore/DH/Table.lean) directly. To check their transcription, run `python3 scripts/dh_table.py --check` from the repository root. This optional [script](../scripts/dh_table.py) compares every row in order against the [bundled rules](../data/intruder_variants_dh.spthy) using only the Python standard library.
+
+Tamarin generates these rules and caches them for reuse. The bundled file matches the [upstream data](https://github.com/tamarin-prover/tamarin-prover/blob/011643205781a70c48ec6d3b7d99a5cbb935bcce/data/intruder_variants_dh.spthy) byte for byte. Tamarin itself is distributed under the [GNU GPL](https://github.com/tamarin-prover/tamarin-prover/blob/011643205781a70c48ec6d3b7d99a5cbb935bcce/LICENSE).
+
 ## Use algebra during replay
 
 The external algebra contract is isolated in [TamarinBridge](../tamarin-algebra-bridge/TamarinBridge/). Its [ground checker](../tamarin-algebra-bridge/TamarinBridge/GroundCheck.lean) establishes equations. [The integration package](../integration/TamarinIntegration/AlgebraCheck.lean) adds the conversion to equality of model values and the `tamarin_algebra` tactic. This conversion requires the disjointness and normalization hypotheses. Import `TamarinIntegration.AlgebraCheck` in place of `TamarinDyLean.Replay.AlgebraCheck` for those operations.
