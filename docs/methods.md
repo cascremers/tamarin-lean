@@ -16,6 +16,11 @@ The model package keeps the historical `TamarinDyLean.ProtocolProofs.*` import p
 
 ## Check a certificate
 
+Choose the replay method based on what you want to check.
+
+- **Constraint proof logs.** The [certificate builder](../tamarin-cert/TamarinCert/Builder.lean) replays the steps in an exported proof. The `tamarin-cert` package and its `certnative` target build without DyLean.
+- **Execution traces.** [Graph replay](../tamarindylean/TamarinDyLean/Cert/GraphReplay.lean) reconstructs an execution from a recipe and checks the restrictions and lemma on the graph. It and the [trace replay modules](../tamarindylean/TamarinDyLean/Replay/) require DyLean. Follow the [DyLean setup instructions](../tamarin/README.md#dylean-proof-kit) and run `lake build` in `tamarindylean/` to build the full package.
+
 [The core checker](../tamarin/TamarinCertCore/Check.lean) verifies constraint-solving steps. [Evidence](../tamarin/TamarinCertCore/Evidence.lean) packages the theory hypotheses, obtains a graph result and turns it into a trace conclusion under the stated conditions. Review these hypotheses, including restrictions on knowledge actions and variant coverage, for each application. A positive diagnostic from the driver by itself establishes no theorem.
 
 Use [the full checker](../tamarin-cert/TamarinCert/Algebra/Main.lean) for the algebra-backed evidence constructors and checked families of substitutions. Import `TamarinCert.Builder` to read an export and `TamarinCert.Report` for diagnostics.

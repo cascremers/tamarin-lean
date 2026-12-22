@@ -37,6 +37,8 @@ Run each command in its listed directory. None requires the case study repositor
 | [integration](integration/) | `lake build` | `TamarinIntegration.AlgebraCheck` | Both |
 | [tests](tests/) | `lake build` | [Joint import and axiom checks](tests/MethodTests/Combined.lean) | Both |
 
+The `tamarin-cert` package replays constraint proof logs without DyLean. To replay a concrete execution trace, use [`tamarindylean`](tamarin/README.md#dylean-proof-kit), which requires DyLean. See [Checking a certificate](docs/methods.md#check-a-certificate) for the inputs to each workflow.
+
 See [Choosing a proof technique](docs/methods.md) for proof boundaries and migration details. Each component has its own Lake manifest. A downstream project can require the appropriate package by its directory, or use a Git dependency with that directory as `subDir`. Keep all components at one revision. For example, a sibling project can add the following to its `lakefile.toml`.
 
 ```toml
