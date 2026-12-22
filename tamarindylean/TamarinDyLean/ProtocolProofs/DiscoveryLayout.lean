@@ -1,0 +1,2 @@
+import TamarinShared.ProtocolProofs.DiscoveryLayout
+import TamarinDyLean.ProtocolProofs.DiscoveryMask

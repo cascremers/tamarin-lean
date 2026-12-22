@@ -1,0 +1,25 @@
+name = "tamarindylean"
+version = "0.1.0"
+defaultTargets = ["TamarinDyLean", "DyLeanEquiv", "DyLeanExamples"]
+leanOptions = { autoImplicit = false }
+
+[[require]]
+name = "tamarin"
+path = "../tamarin"
+
+[[require]]
+name = "dylean"
+git = "https://github.com/BobDyLean/dylean.git"
+rev = "066c6f9abc263a819cbfe0ce927bcc9c10988720"
+
+[[lean_lib]]
+name = "DyLeanEquiv"
+globs = ["DyLeanEquiv.*"]
+
+[[lean_lib]]
+name = "TamarinDyLean"
+globs = ["TamarinDyLean.*"]
+
+[[lean_lib]]
+name = "DyLeanExamples"
+globs = ["DyLeanExamples.+"]

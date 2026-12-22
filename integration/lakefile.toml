@@ -1,0 +1,16 @@
+name = "tamarin-integration"
+version = "0.1.0"
+defaultTargets = ["TamarinIntegration"]
+leanOptions = { autoImplicit = false }
+
+[[require]]
+name = "tamarindylean"
+path = "../tamarindylean"
+
+[[require]]
+name = "tamarin-algebra-bridge"
+path = "../tamarin-algebra-bridge"
+
+[[lean_lib]]
+name = "TamarinIntegration"
+globs = ["TamarinIntegration.*"]

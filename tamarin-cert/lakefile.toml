@@ -1,0 +1,20 @@
+name = "tamarin-cert"
+version = "0.1.0"
+defaultTargets = ["TamarinCert"]
+leanOptions = { autoImplicit = false }
+
+[[require]]
+name = "tamarin"
+path = "../tamarin"
+
+[[require]]
+name = "tamarin-algebra-bridge"
+path = "../tamarin-algebra-bridge"
+
+[[lean_lib]]
+name = "TamarinCert"
+globs = ["TamarinCert.*"]
+
+[[lean_exe]]
+name = "certnative"
+root = "CertNative"

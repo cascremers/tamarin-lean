@@ -1,0 +1,31 @@
+# Choosing a proof technique
+
+## Prove a statement in the trace semantics
+
+Start by printing `T.deep` and `T.L.deep` as described in the [DSL guide](../tamarin/README.md). Make sure the statement uses the intended flags, restrictions and quantifier. For example, the direct [Token proof](../tamarin/TamarinStandaloneTests/Proofs/Token.lean) rewrites a universal property with `holds_allTraces_iff`, extracts the two action occurrences and bounds the consumption count using freshness.
+
+Import a helper from [TamarinShared.ProtocolProofs](../tamarin/TamarinShared/ProtocolProofs/) for a reusable argument. [ActionArguments](../tamarin/TamarinShared/ProtocolProofs/ActionArguments.lean) derives sorted representatives for event arguments from a rule occurrence. Its [sorted substitution lemmas](../tamarin/TamarinShared/Sorted.lean) quantify over semantic messages. A byte representation is unnecessary. The shared library also contains [rewriting](../tamarin/TamarinShared/Common.lean), [equation laws](../tamarin/TamarinShared/Equations/Identities.lean) and [the semantic negation lemma](../tamarin/TamarinShared/NoTrace.lean).
+
+## Transfer a DyLean proof
+
+Use the [model guide](../tamarin/README.md#dylean-proof-kit) to derive the transition system from the same input. Check the correspondence theorem for the specific lemma. An invariant argument proves the base case and preservation under each rule. A replay instead supplies a concrete reachable execution. In either case finish by transferring the result to the original trace statement. Review the [correspondence proof](../tamarindylean/TamarinDyLean/Correspondence/Main.lean) and [transfer conditions](../tamarindylean/TamarinDyLean/Correspondence/Transfer.lean) before relying on a generated equivalence.
+
+[PairedEvents](../tamarindylean/DyLeanExamples/PairedEvents.lean) works through a correspondence proof. A single rule logs `Tick` and `Tock` together. The proof uses the origin of a `Tick` to recover the other action at the same timepoint and then transfers the result to the original trace semantics. In `tamarindylean/` run `lake build DyLeanExamples.PairedEvents`. The final command in the example checks the axioms of the transferred theorem.
+
+The model package keeps the historical `TamarinDyLean.ProtocolProofs.*` import paths for shared rules. New direct proofs can import `TamarinShared.ProtocolProofs.*`. The general evaluator is now `Tamarin.Semantics.Term.evalIn`. The model's specialized `Term.eval` takes a signature and a ground message. The two libraries can be imported together.
+
+## Check a certificate
+
+[The core checker](../tamarin/TamarinCertCore/Check.lean) verifies constraint-solving steps. [Evidence](../tamarin/TamarinCertCore/Evidence.lean) packages the theory hypotheses, obtains a graph result and turns it into a trace conclusion under the stated conditions. Review these hypotheses, including restrictions on knowledge actions and variant coverage, for each application. A positive diagnostic from the driver by itself establishes no theorem.
+
+Use [the full checker](../tamarin-cert/TamarinCert/Algebra/Main.lean) for the algebra-backed evidence constructors and checked families of substitutions. Import `TamarinCert.Builder` to read an export and `TamarinCert.Report` for diagnostics. A client with a generated theory registry can supply `List (String × Theory)` and `List (String × List Lemma)` to [Tamarin.Cert.Driver.run](../tamarin-cert/TamarinCert/Driver.lean). The executable `certnative` prepares compiled objects without any registry or DyLean imports.
+
+Older `TamarinDyLean.Cert.*` imports now use `TamarinCertCore.*` for ordinary constraint rules and `TamarinCert.*` for the builder, reports and algebra. The semantic no-trace lemma is in `TamarinShared.NoTrace`. The model-specific `TamarinDyLean.Cert.ActionOrigin` and `NatOrder` still use DyLean.
+
+## Use algebra during replay
+
+The external algebra contract is isolated in [TamarinBridge](../tamarin-algebra-bridge/TamarinBridge/). Its [ground checker](../tamarin-algebra-bridge/TamarinBridge/GroundCheck.lean) establishes equations. [The integration package](../integration/TamarinIntegration/AlgebraCheck.lean) adds the conversion to equality of model values and the `tamarin_algebra` tactic. This conversion requires the disjointness and normalization hypotheses. Import `TamarinIntegration.AlgebraCheck` in place of `TamarinDyLean.Replay.AlgebraCheck` for those operations.
+
+## Check the result
+
+Run `#print axioms result` on the exported theorem. For a proof expected to use only `propext`, `Classical.choice` and `Quot.sound`, import `TamarinShared.Axioms` and run `#tamarin_check_axioms result`. Record any use of native evaluation separately. The [joint test](../tests/MethodTests/Combined.lean) illustrates these checks on named soundness and correspondence theorems.

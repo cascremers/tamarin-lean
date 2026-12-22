@@ -1,0 +1,16 @@
+name = "method-tests"
+version = "0.1.0"
+defaultTargets = ["MethodTests"]
+leanOptions = { autoImplicit = false }
+
+[[require]]
+name = "tamarin-cert"
+path = "../tamarin-cert"
+
+[[require]]
+name = "tamarin-integration"
+path = "../integration"
+
+[[lean_lib]]
+name = "MethodTests"
+globs = ["MethodTests.+"]

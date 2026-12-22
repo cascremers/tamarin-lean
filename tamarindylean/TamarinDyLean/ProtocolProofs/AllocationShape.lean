@@ -1,0 +1,2 @@
+import TamarinShared.ProtocolProofs.AllocationShape
+import TamarinDyLean.ProtocolProofs.AllocationSlots

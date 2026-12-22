@@ -1,0 +1,25 @@
+name = "tamarin"
+version = "0.1.0"
+defaultTargets = ["Tamarin", "TamarinShared", "TamarinStandaloneTests", "SemanticsExamples"]
+# An unknown name in a signature is an error, not a silently bound implicit variable.
+leanOptions = { autoImplicit = false }
+
+[[lean_lib]]
+name = "Tamarin"
+
+[[lean_lib]]
+name = "TamarinStandaloneTests"
+globs = ["TamarinStandaloneTests.+"]
+
+[[lean_lib]]
+name = "SemanticsExamples"
+globs = ["SemanticsExamples.+"]
+
+[[lean_lib]]
+name = "TamarinShared"
+globs = ["TamarinShared.*"]
+
+# Optional, with no external dependencies.
+[[lean_lib]]
+name = "TamarinCertCore"
+globs = ["TamarinCertCore.*"]
