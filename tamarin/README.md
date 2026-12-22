@@ -52,7 +52,7 @@ In `tamarin/Work.lean`, add `theorem result : T.L := by` or `theorem result : ¬
 
 Use the DyLean proof kit when several lemmas rely on the same facts about what the adversary can learn. You state those facts as an invariant and prove that each protocol rule preserves it. [DyLean's invariant theorem](../tamarindylean/TamarinDyLean/ProtocolProofs/TraceInv.lean) then lets you reuse that argument across all reachable traces, even with unbounded sessions. For a simple property like the one in the Token example, a direct proof often takes less setup.
 
-To develop a proof with the model, start from the methodology repository root.
+Install Git and make sure you can reach GitHub so Lake can fetch the [pinned DyLean revision](../tamarindylean/lakefile.toml) on the first build. Run these commands from the repository root.
 
 ```sh
 cd tamarindylean

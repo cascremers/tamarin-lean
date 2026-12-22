@@ -18,7 +18,15 @@ The model package keeps the historical `TamarinDyLean.ProtocolProofs.*` import p
 
 [The core checker](../tamarin/TamarinCertCore/Check.lean) verifies constraint-solving steps. [Evidence](../tamarin/TamarinCertCore/Evidence.lean) packages the theory hypotheses, obtains a graph result and turns it into a trace conclusion under the stated conditions. Review these hypotheses, including restrictions on knowledge actions and variant coverage, for each application. A positive diagnostic from the driver by itself establishes no theorem.
 
-Use [the full checker](../tamarin-cert/TamarinCert/Algebra/Main.lean) for the algebra-backed evidence constructors and checked families of substitutions. Import `TamarinCert.Builder` to read an export and `TamarinCert.Report` for diagnostics. A client with a generated theory registry can supply `List (String × Theory)` and `List (String × List Lemma)` to [Tamarin.Cert.Driver.run](../tamarin-cert/TamarinCert/Driver.lean). The executable `certnative` prepares compiled objects without any registry or DyLean imports.
+Use [the full checker](../tamarin-cert/TamarinCert/Algebra/Main.lean) for the algebra-backed evidence constructors and checked families of substitutions. Import `TamarinCert.Builder` to read an export and `TamarinCert.Report` for diagnostics.
+
+To check a lemma with [Tamarin.Cert.Driver.run](../tamarin-cert/TamarinCert/Driver.lean), supply the following inputs.
+
+- A Tamarin proof export in JSON [format version 8](../tamarin/TamarinCertCore/Builder/Export.lean). If present, `revision` must be `0`.
+- The shared theory file named by `theoryFile`. The [export reader](../tamarin-cert/TamarinCert/Report.lean) resolves this path relative to the JSON file.
+- A theory registry of type `List (String × Theory)` and a list of data-only lemmas by theory key of type `List (String × List Lemma)`.
+
+This checkout omits the generated registry and the workflow scripts `scripts/certify.py` and `scripts/certify_corpus.py`. You can build `certnative` without them. That target compiles the checker for linking into a client. Running the executable alone prints an informational message.
 
 Older `TamarinDyLean.Cert.*` imports now use `TamarinCertCore.*` for ordinary constraint rules and `TamarinCert.*` for the builder, reports and algebra. The semantic no-trace lemma is in `TamarinShared.NoTrace`. The model-specific `TamarinDyLean.Cert.ActionOrigin` and `NatOrder` still use DyLean.
 
