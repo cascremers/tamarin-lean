@@ -1,4 +1,4 @@
-# Tamarin proof methods in Lean
+# Tamarin semantics and proof methods in Lean
 
 This directory is a standalone project. The parser, trace semantics, direct proofs and certificate core need only [elan](https://github.com/leanprover/elan) and the pinned Lean toolchain. Install Git for the optional backends. Lake fetches their pinned dependencies on first use.
 
