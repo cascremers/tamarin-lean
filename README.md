@@ -47,6 +47,6 @@ name = "tamarin"
 path = "../tamarin-lean/tamarin"
 ```
 
-The study collection and its statement index are distributed separately as `tamarin-lean-proofs`. The two trees share no tracked source links.
+The companion repository for the case studies and their statement index is [`cascremers/tamarin-lean-proofs`](https://github.com/cascremers/tamarin-lean-proofs). The two trees share no tracked source links.
 
 Original contributions by Cas Cremers, Kevin Milner, and Théophile Wallez are under [CC BY 4.0](LICENSE).
