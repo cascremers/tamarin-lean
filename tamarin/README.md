@@ -80,7 +80,7 @@ Run `lake env lean Work.lean` from `tamarindylean/`. If Lean establishes the equ
 
 ## Check the semantics
 
-Lean checks your proof against the definitions in this archive. To see whether the proof answers the question you asked in Tamarin, compare those definitions with the Tamarin in Lean paper or with the [Tamarin book](https://tamarin-prover.com/book/). The section numbers below refer to draft 0.9.5.
+Lean checks your proof against the definitions in this archive. To see whether the proof answers the question you asked in Tamarin, compare those definitions with the [Tamarin in Lean paper](https://eprint.iacr.org/2026/3385) or with the [Tamarin book](https://tamarin-prover.com/book/). The section numbers below refer to draft 0.9.5.
 
 - *Which executions are possible?* In [`Execution.Valid` and `IsTrace`](Tamarin/Semantics/ExecutionsAndTraces.lean), check that an execution starts from an empty state, follows the rules and never generates the same fresh value twice. Each step contributes its actions to the trace (§3.2.2).
 - *Which traces count?* In [`Holds` and `Theory.IsAdmissibleTrace`](Tamarin/Semantics/Restrictions.lean), check that both kinds of lemma consider only traces of valid executions that satisfy every restriction (§5.10.2). The formula must hold on every such trace for `all-traces` and on at least one such trace for `exists-trace`.

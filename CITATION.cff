@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software in your research, please cite the paper below."
+type: software
+title: "Tamarin semantics and proof methods in Lean"
+authors:
+  - family-names: Cremers
+    given-names: Cas
+  - family-names: Milner
+    given-names: Kevin
+  - family-names: Wallez
+    given-names: Théophile
+repository-code: "https://github.com/cascremers/tamarin-lean"
+license: CC-BY-4.0
+preferred-citation:
+  type: report
+  title: >-
+    Formal Semantics for the Tamarin Prover's Language in Lean,
+    enabling Effective Proof Methods and Tamarin Proof Certification
+  authors:
+    - family-names: Cremers
+      given-names: Cas
+    - family-names: Milner
+      given-names: Kevin
+    - family-names: Wallez
+      given-names: Théophile
+  institution:
+    name: Cryptology ePrint Archive
+  number: "2026/3385"
+  year: 2026
+  url: "https://eprint.iacr.org/2026/3385"

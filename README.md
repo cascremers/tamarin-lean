@@ -1,5 +1,9 @@
 # Tamarin semantics and proof methods in Lean
 
+If you use this software in your research, please cite our paper. See [`CITATION.cff`](CITATION.cff) for citation metadata.
+
+> Cas Cremers, Kevin Milner, and Théophile Wallez. [Formal Semantics for the Tamarin Prover's Language in Lean, enabling Effective Proof Methods and Tamarin Proof Certification](https://eprint.iacr.org/2026/3385). Cryptology ePrint Archive, Paper 2026/3385.
+
 This directory is a standalone project. The parser, trace semantics, direct proofs and certificate core need only [elan](https://github.com/leanprover/elan) and the pinned Lean toolchain. Install Git for the optional backends. Lake fetches their pinned dependencies on first use.
 
 ## Start with a direct proof
