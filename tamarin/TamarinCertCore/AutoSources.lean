@@ -33,6 +33,17 @@ end AutoSources
 def autoSourcesOk (T : Theory) (V W : List Semantics.Rule) (ψ : Formula) : Bool :=
   AutoSources.check (AutoSources.visible T ψ) V W
 
+/-- The action names of the rules of the dependency graphs over `V`, the attacker's
+    included, and of the restrictions. -/
+def AutoSources.used (ND : NDSpec) (T : Theory) (V : List Semantics.Rule) : AutoSources.Names :=
+  ((dgRules ND (T.withRules V)).flatMap (·.rule.actions) ++
+    T.restrictions.flatMap Formula.actions).map (·.name)
+
+/-- `W` is `V` with source labels: further actions, over subterms of their rule, whose
+    names no rule of the dependency graphs over `V` and no restriction uses. -/
+def sourceLabelsOk (ND : NDSpec) (T : Theory) (V W : List Semantics.Rule) : Bool :=
+  AutoSources.check (AutoSources.used ND T V) V W
+
 namespace AutoSources
 
 variable {FN PN : Type} [PubConst PN] {T : Theory} {V W : List Semantics.Rule} {ns : Names}
@@ -70,7 +81,8 @@ private def Normal (sig : Signature) (g : GInst FN PN) : Prop :=
   ∀ a ∈ g.premises ++ g.actions ++ g.conclusions, ∀ u ∈ a.args,
     IrreducibleMod sig.acEquations sig.rewriteRules u
 
-private structure Extension (ns : Names) (g h : GInst FN PN) : Prop where
+/-- `h` is `g` with further actions, none with a name in `ns`. -/
+structure Extension (ns : Names) (g h : GInst FN PN) : Prop where
   ref : h.ref = g.ref
   pre : h.premises = g.premises
   post : h.conclusions = g.conclusions
@@ -145,6 +157,17 @@ private theorem chooseMap (hc : check ns V W) (hd : dg.NormalMod ND (T.withRules
 
 private def relabel (dg : DGraph FN PN) (f : GInst FN PN → GInst FN PN) : DGraph FN PN :=
   { dg with nodes := dg.nodes.map f }
+
+/-- `dg'` is `dg` with further actions at its nodes, none with a name in `ns`. -/
+def Labels (ns : Names) (dg dg' : DGraph FN PN) : Prop :=
+  dg'.edges = dg.edges ∧ dg'.nodes.length = dg.nodes.length ∧
+    ∀ (i : Nat) g h, dg.nodes[i]? = some g → dg'.nodes[i]? = some h → Extension ns g h
+
+omit [PubConst PN] in
+private theorem labels_relabel (he : ∀ g, Extension ns g (f g)) : Labels ns dg (relabel dg f) :=
+  ⟨rfl, List.length_map f, fun i g h hg hh => by
+    simp only [relabel, List.getElem?_map, hg, Option.map_some, Option.some.injEq] at hh
+    exact hh ▸ he g⟩
 
 omit [PubConst PN] in
 private theorem atNode {i : Nat} {g : GInst FN PN}
@@ -250,29 +273,36 @@ private theorem normal (hs : ND = .std ∨ ND = .dh) (hd : dg.NormalMod ND (T.wi
         simpa only [Theory.withRules, DGraph.ForbiddenBP, (he a).ref, (he a).pre, (he a).post] using h
 
 omit [PubConst PN] in
-private theorem atFact (he : ∀ g, Extension ns g (f g)) {E : List Equation}
+private theorem atFact {dg' : DGraph FN PN} (hl : Labels ns dg dg') {E : List Equation}
     {a : GFact FN PN E} (ha : a.name ∈ ns) (k : Nat) :
-    (dg.trace E).at k a ↔ ((relabel dg f).trace E).at k a := by
-  simp only [Trace.at, DGraph.trace, relabel, List.getElem?_map]
+    (dg.trace E).at k a ↔ (dg'.trace E).at k a := by
+  simp only [Trace.at, DGraph.trace, List.getElem?_map]
   cases hg : dg.nodes[k - 1]? with
-  | none => exact Iff.rfl
+  | none =>
+    have hn : dg'.nodes[k - 1]? = none :=
+      List.getElem?_eq_none (hl.2.1 ▸ List.getElem?_eq_none_iff.mp hg)
+    simp [hn]
   | some g =>
-    simp only [Option.map_some, Option.getD_some, List.mem_map]
+    obtain ⟨h, hh⟩ : ∃ h, dg'.nodes[k - 1]? = some h :=
+      ⟨_, List.getElem?_eq_getElem (hl.2.1 ▸ (List.getElem?_eq_some_iff.mp hg).1)⟩
+    have he := hl.2.2 _ g h hg hh
+    simp only [hh, Option.map_some, Option.getD_some, List.mem_map]
     constructor
     · rintro ⟨b, hb, heq⟩
-      exact ⟨b, (he g).old _ hb, heq⟩
+      exact ⟨b, he.old _ hb, heq⟩
     · rintro ⟨b, hb, rfl⟩
-      exact ⟨b, (he g).new _ hb ha, rfl⟩
+      exact ⟨b, he.new _ hb ha, rfl⟩
 
-private theorem sat (he : ∀ g, Extension ns g (f g)) (sig : Signature) (p : Formula)
+/-- Formulas over the names in `ns` do not see the further actions. -/
+theorem Labels.sat {dg' : DGraph FN PN} (hl : Labels ns dg dg') (sig : Signature) (p : Formula)
     (hp : ∀ a ∈ p.actions, a.name ∈ ns) (θ : Valuation FN PN) :
-    Sat sig (dg.trace sig.equations) θ p ↔ Sat sig ((relabel dg f).trace sig.equations) θ p := by
+    Sat sig (dg.trace sig.equations) θ p ↔ Sat sig (dg'.trace sig.equations) θ p := by
   induction p generalizing θ with
   | action a i =>
     have ha := hp a (by simp [Formula.actions])
     simp only [Sat, Trace.actionOccursAt]
-    refine exists_congr fun k => and_congr_right fun _ => and_congr ?_ (atFact he ha k)
-    simp [idx, DGraph.trace, relabel]
+    refine exists_congr fun k => and_congr_right fun _ => and_congr ?_ (atFact hl ha k)
+    simp [idx, DGraph.trace, hl.2.1]
   | not p ih => exact not_congr (ih hp θ)
   | and p q ih jh | or p q ih jh | imp p q ih jh | iff p q ih jh =>
     have h₁ := ih (fun a h => hp a (List.mem_append_left _ h)) θ
@@ -281,6 +311,17 @@ private theorem sat (he : ∀ g, Extension ns g (f g)) (sig : Signature) (p : Fo
   | all x p ih | ex x p ih =>
     cases x <;> simp only [Sat, ih hp]
   | _ => exact Iff.rfl
+
+/-- A normal graph over `V` has the source labels of `W`. The labelled graph is normal,
+    and admitted if the restrictions do not see the labels. -/
+theorem labelled (hc : check ns V W) (hs : ND = .std ∨ ND = .dh)
+    (hr : ∀ ρ ∈ T.restrictions, ∀ a ∈ ρ.actions, a.name ∈ ns)
+    (hd : dg.NormalMod ND (T.withRules V)) (ha : T.Admits (dg.trace T.sig.equations)) :
+    ∃ dg', Labels ns dg dg' ∧ dg'.NormalMod ND (T.withRules W) ∧
+      T.Admits (dg'.trace T.sig.equations) := by
+  obtain ⟨f, he, hf⟩ := chooseMap hc hd
+  exact ⟨_, labels_relabel he, normal hs hd he hf, fun ρ hρ η hη =>
+    ((labels_relabel he).sat T.sig ρ (hr ρ hρ) η).mp (ha ρ hρ η hη)⟩
 
 end AutoSources
 
@@ -295,11 +336,12 @@ theorem noCounterexample_of_autoSources {FN PN : Type} [PubConst PN] {T : Theory
     NoCounterexampleMod FN PN (T.withRules V) ψ ND := by
   intro dg hd ha θ hθ hp
   obtain ⟨f, he, hf⟩ := chooseMap (ns := visible T ψ) h hd
-  refine hno (relabel dg f) (normal hs hd he hf) ?_ θ hθ ((sat he T.sig ψ ?_ θ).mp hp)
+  have hl := labels_relabel (dg := dg) he
+  refine hno (relabel dg f) (normal hs hd he hf) ?_ θ hθ ((hl.sat T.sig ψ ?_ θ).mp hp)
   · intro ρ hρ η hη
     have hv : ∀ a ∈ ρ.actions, a.name ∈ visible T ψ := fun a h =>
       List.mem_map.mpr ⟨a, List.mem_append_right _ (List.mem_flatMap.mpr ⟨ρ, hρ, h⟩), rfl⟩
-    exact (sat he T.sig ρ hv η).mp (ha ρ hρ η hη)
+    exact (hl.sat T.sig ρ hv η).mp (ha ρ hρ η hη)
   · intro a h
     exact List.mem_map.mpr ⟨a, List.mem_append_left _ h, rfl⟩
 

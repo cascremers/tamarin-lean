@@ -2,7 +2,7 @@
    on the variants computed by Lean. The soundness proof checks the result
    independently with autoSourcesOk, including visibility and normality. -/
 import TamarinCert.Builder
-import TamarinCertCore.AutoSources
+import TamarinCertCore.LabelledAnnotations
 
 namespace Tamarin.Cert.Builder
 
